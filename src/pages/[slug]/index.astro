@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import ArticleCta from "../../components/ArticleCta.astro";
 import Sidebar from "../../components/Sidebar.astro";
 import Comments from "../../components/Comments.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
@@ -56,6 +57,11 @@ const description = entry.seo.description || excerpt(entry);
     </div>
     <div class="content-grid article-page">
       <article id="article-start">
+        {entry.type === "post" && (
+          <template data-article-cta>
+            <ArticleCta />
+          </template>
+        )}
         {entry.passwordProtected ? (
           <section class="protected-content" aria-labelledby="protected-title">
             <div class="eyebrow">PROTECTED</div>
@@ -126,7 +132,8 @@ const description = entry.seo.description || excerpt(entry);
               )}
             </header>
             <TableOfContents headings={rendered.metadata.headings} />
-            <div class="prose" set:html={rendered.code} />
+            <div class="prose" data-article-body set:html={rendered.code} />
+            {entry.type === "post" && <ArticleCta />}
             {entry.commentsEnabled &&
               cmsApiBase &&
               !entry.passwordProtected && (
@@ -157,6 +164,20 @@ const description = entry.seo.description || excerpt(entry);
     enhanceRenderedMarkdown,
     renderMarkdownInto,
   } from "../../lib/client-markdown";
+
+  const ctaTemplate =
+    document.querySelector<HTMLTemplateElement>("[data-article-cta]");
+  const insertHeadingCta = (body: HTMLElement) => {
+    const heading = body.querySelector("h2:not(.footnotes h2)");
+    if (heading && ctaTemplate) {
+      heading.before(ctaTemplate.content.cloneNode(true));
+    }
+  };
+
+  const articleBody = document.querySelector<HTMLElement>(
+    "[data-article-body]",
+  );
+  if (articleBody) insertHeadingCta(articleBody);
 
   document.querySelectorAll<HTMLElement>(".prose").forEach((container) => {
     void enhanceRenderedMarkdown(container);
@@ -232,6 +253,10 @@ const description = entry.seo.description || excerpt(entry);
           }),
         );
         toc.hidden = false;
+      }
+      insertHeadingCta(body);
+      if (ctaTemplate && !body.nextElementSibling?.matches(".article-cta")) {
+        body.after(ctaTemplate.content.cloneNode(true));
       }
       if (gate) gate.hidden = true;
     } catch (error) {

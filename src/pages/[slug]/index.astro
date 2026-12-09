@@ -693,6 +693,16 @@ const description = entry.seo.description || excerpt(entry);
     color: #ffc5c5;
     font-size: 0.78rem;
   }
+  @media (max-width: 900px) {
+    .article-page {
+      grid-template-columns: minmax(0, 1fr);
+      overflow-wrap: anywhere;
+    }
+    :global(.article-page .prose table) {
+      display: block;
+      overflow-x: auto;
+    }
+  }
   @media (max-width: 600px) {
     .article-page h1 {
       font-size: 2rem;
